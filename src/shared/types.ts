@@ -1,6 +1,6 @@
 export type GameMode = "OFFLINE_TABLE" | "ONLINE_LOBBY"
 
-export type GamePhase =
+export type GamePhase = 
     | "LOBBY"
     | "REVEAL"
     | "CLUES"
@@ -14,4 +14,18 @@ export interface Player {
     name: string
     isModerator: boolean
     isConnected: boolean
+}
+
+export type PlayerRole = "MODERATOR" | "PLAYER" | "IMPOSTER"
+
+export interface ClientRoomState {
+    code: string,
+    mode: GameMode,
+    phase: GamePhase,
+    players: Player[],
+    topic: string,
+    secretWord: string | null,
+    imposterId: string | null,
+    myPlayerId: string,
+    myRole: PlayerRole
 }

@@ -3,6 +3,7 @@ import next from "next"
 import { Server } from "socket.io"
 import { startRoomCleanup } from "@/server/roomStore"
 
+
 const dev = process.env.NODE_ENV !== "production"
 const hostname = "localhost"
 const port = 3000
@@ -17,13 +18,11 @@ app.prepare().then(() => {
     const io = new Server(httpServer)
 
     io.on("connection", (socket) => {
-        socket.on("ping", () => {
-            console.log(`Ping recieved from: ${socket.id}`)
-            io.emit("pong", new Date().toLocaleTimeString())
-        })
+        
     })
 
     startRoomCleanup()
+
 
     httpServer
         .once("error", (err) => {

@@ -2,6 +2,9 @@ import { GameMode, GamePhase, Player } from "@/shared/types"
 
 export interface Room {
     code: string,
+    topic: string,
+    secretWord: string,
+    imposterId: string | null,
     mode: GameMode,
     phase: GamePhase,
     players: Player[],
@@ -31,6 +34,9 @@ export function createRoom(mode: GameMode): Room {
 
     const room: Room = {
         code: generateRoomCode(),
+        topic: "",
+        secretWord: "",
+        imposterId: null,
         mode: mode,
         phase: "LOBBY",
         players: [],
