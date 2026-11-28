@@ -1,6 +1,6 @@
 export type GameMode = "OFFLINE_TABLE" | "ONLINE_LOBBY"
 
-export type GamePhase = 
+export type GamePhase =
     | "LOBBY"
     | "REVEAL"
     | "CLUES"
@@ -29,3 +29,14 @@ export interface ClientRoomState {
     myPlayerId: string,
     myRole: PlayerRole
 }
+
+export interface SessionCredentials {
+    roomCode: string,
+    playerId: string,
+    sessionToken: string
+}
+
+export type RoomAuthResponse =
+    | { ok: true; credentials: SessionCredentials }
+    | { ok: false; error: string }
+

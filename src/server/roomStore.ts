@@ -1,5 +1,10 @@
 import { GameMode, GamePhase, Player } from "@/shared/types"
+import { randomUUID } from "node:crypto"
 
+export interface ServerPlayer extends Player {
+    sessionToken: string
+    socketId: string | null
+}
 export interface Room {
     code: string,
     topic: string,
@@ -7,7 +12,7 @@ export interface Room {
     imposterId: string | null,
     mode: GameMode,
     phase: GamePhase,
-    players: Player[],
+    players: ServerPlayer[],
     lastActiveAt: number
 }
 
@@ -70,4 +75,49 @@ export function startRoomCleanup(): void {
     setInterval(() => {
         cleanupInactiveRooms(MAX_IDLE_TIME)
     }, INTERVAL_TIME)
+}
+
+const MAX_PARTICIPANTS = 16
+
+export type AddPlayerResult =
+    | { ok: true; player: ServerPlayer }
+    | { ok: false; error: string }
+
+export function addPlayerToRoom(
+    room: Room,
+    name: string,
+    socketId: string,
+    isModerator: boolean
+): AddPlayerResult {
+    const cleanName = name.trim()
+
+    if (!cleanName)
+        return { ok: false, error: "Name cannot be empty" }
+
+    if (room.phase !== "LOBBY")
+        return { ok: false, error: "Game has already started" }
+
+    if (room.players.length >= MAX_PARTICIPANTS)
+        return { ok: false, error: "Room is full" }
+
+    const nameTaken = room.players.some(
+        (p) => p.name.toLowerCase() === cleanName.toLowerCase()
+    )
+
+    if (nameTaken)
+        return { ok: false, error: "That name is already taken" }
+
+    const player: ServerPlayer = {
+        id: randomUUID(),
+        name: cleanName,
+        isModerator,
+        isConnected: true,
+        sessionToken: randomUUID(),
+        socketId,
+    }
+
+    room.players.push(player)
+    room.lastActiveAt = Date.now()
+
+    return { ok: true, player }
 }

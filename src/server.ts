@@ -1,6 +1,7 @@
 import { createServer } from "node:http"
 import next from "next"
 import { Server } from "socket.io"
+import { registerRoomHandlers } from "@/server/roomHandlers"
 import { startRoomCleanup } from "@/server/roomStore"
 
 
@@ -18,11 +19,10 @@ app.prepare().then(() => {
     const io = new Server(httpServer)
 
     io.on("connection", (socket) => {
-        
+        registerRoomHandlers(io, socket)
     })
 
     startRoomCleanup()
-
 
     httpServer
         .once("error", (err) => {

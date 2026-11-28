@@ -29,12 +29,18 @@ export function getClientRoomState(
         (myRole === "PLAYER" && room.phase !== "LOBBY")
 
     const canSeeImposter = (myRole === "MODERATOR") || isResults
+    const publicPlayers: Player[] = room.players.map((p) => ({
+        id: p.id,
+        name: p.name,
+        isModerator: p.isModerator,
+        isConnected: p.isConnected
+    }))
 
     return {
         code: room.code,
         mode: room.mode,
         phase: room.phase,
-        players: room.players,
+        players: publicPlayers,
         topic: room.topic,
         secretWord: canSeeSecretWord ? room.secretWord : null,
         imposterId: canSeeImposter ? room.imposterId : null,
